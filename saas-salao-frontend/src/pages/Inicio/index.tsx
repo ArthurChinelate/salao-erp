@@ -1,28 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../../services/api';
-import { formatBRL } from '../../utils/format';
-import { formatDuracao } from '../../utils/paginaPublica';
-import { carregarFontes, estiloMarca, marcaDoSalao } from '../../config/marcas';
 
 // The product's own landing page at "/" for visitors who aren't logged
-// in. It presents the product, links to the login, and showcases one salão
-// that already runs on the system, read live from that salão's public page data
-// (same unauthenticated endpoint /s/:slug uses), so it never shows anything
-// the salão itself hasn't published.
-const SLUG_VITRINE = import.meta.env.VITE_VITRINE_SLUG || 'nosso-ritual';
-const NOME_VITRINE_PADRAO = 'Nosso Ritual';
-
-interface VitrineDados {
-  nome: string;
-  slug: string;
-  logoUrl: string | null;
-  descricao: string | null;
-  endereco: string | null;
-  exibicaoPrecos: 'exibir' | 'a_partir_de' | 'ocultar';
-  servicos: { nome: string; categoria: string | null; duracaoMinutos: number; valor: number | null; sobConsulta?: boolean; aPartirDe?: boolean }[];
-}
-
+// in. It presents the product and links to the login.
 const RECURSOS = [
   {
     titulo: 'Agenda interativa',
@@ -50,18 +30,6 @@ const RECURSOS = [
   },
 ];
 
-function useVitrine() {
-  const [dados, setDados] = useState<VitrineDados | null>(null);
-  useEffect(() => {
-    api
-      .get<VitrineDados>(`/public/saloes/${encodeURIComponent(SLUG_VITRINE)}`)
-      .then((res) => setDados(res.data))
-      // Unpublished or unreachable: the section falls back to name + link.
-      .catch(() => setDados(null));
-  }, []);
-  return dados;
-}
-
 function BotaoEntrar({ className = '' }: { className?: string }) {
   return (
     <Link
@@ -70,102 +38,6 @@ function BotaoEntrar({ className = '' }: { className?: string }) {
     >
       Acesso da equipe
     </Link>
-  );
-}
-
-function Vitrine() {
-  const dados = useVitrine();
-  const marca = marcaDoSalao(dados?.slug ?? SLUG_VITRINE);
-  const nome = dados?.nome ?? NOME_VITRINE_PADRAO;
-  const linkPagina = `/s/${dados?.slug ?? SLUG_VITRINE}`;
-  const servicos = dados?.servicos.slice(0, 4) ?? [];
-  const TITULO = { fontFamily: 'var(--pp-fonte-titulo)' };
-  const INFO = { fontFamily: 'var(--pp-fonte-info)' };
-
-  useEffect(() => carregarFontes(marca), [marca]);
-
-  // Styled in the salão's own brand (config/marcas.ts), like its public page.
-  return (
-    <section
-      id="nosso-ritual"
-      className="scroll-mt-16 bg-pp-tinta px-4 py-20 text-pp-fundo md:px-10 md:py-28"
-      style={estiloMarca(marca)}
-    >
-      <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2 md:gap-20">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-[0.3em] text-pp-detalhe">Quem já usa o Salão ERP</p>
-          {marca.logos ? (
-            <h2 className="mt-8">
-              <img src={marca.logos.horizontal} alt={nome} className="w-72 md:w-96" />
-            </h2>
-          ) : (
-            <div className="mt-6 flex items-center gap-4">
-              {dados?.logoUrl && (
-                <img
-                  src={dados.logoUrl}
-                  alt={`Logo ${nome}`}
-                  className="h-16 w-16 shrink-0 rounded-full object-cover ring-1 ring-pp-fundo/30"
-                />
-              )}
-              <h2 className="text-4xl leading-tight md:text-6xl" style={TITULO}>
-                {nome}
-              </h2>
-            </div>
-          )}
-          {dados?.descricao && (
-            <p className="mt-8 text-xl text-pp-borda md:text-2xl" style={{ ...INFO, fontStyle: 'var(--pp-estilo-frase)' }}>
-              {dados.descricao}
-            </p>
-          )}
-          <p className="mt-6 max-w-md text-sm leading-relaxed text-pp-fundo/70">
-            O {nome} organiza agenda, atendimentos e clientes no Salão ERP, e usa a página pública do salão para mostrar seus
-            serviços e receber agendamentos pelo WhatsApp.
-          </p>
-          {dados?.endereco && <p className="mt-3 text-sm text-pp-fundo/50">{dados.endereco}</p>}
-          <Link
-            to={linkPagina}
-            className="mt-10 inline-block bg-pp-fundo px-8 py-4 text-xs font-medium uppercase tracking-[0.3em] text-pp-tinta transition-colors hover:bg-pp-borda"
-          >
-            Conhecer o {nome}
-          </Link>
-        </div>
-
-        {servicos.length > 0 && (
-          <div className="border border-pp-detalhe/40 bg-pp-fundo/[0.03] p-6 md:p-10">
-            <p className="text-xs uppercase tracking-[0.3em] text-pp-detalhe">Alguns serviços</p>
-            <ul className="mt-4 divide-y divide-pp-fundo/10">
-              {servicos.map((s) => (
-                <li key={s.nome} className="flex items-baseline justify-between gap-4 py-4">
-                  <div className="min-w-0">
-                    <p className="truncate text-lg" style={INFO}>
-                      {s.nome}
-                    </p>
-                    <p className="mt-0.5 text-xs text-pp-fundo/50">{formatDuracao(s.duracaoMinutos)}</p>
-                  </div>
-                  {dados?.exibicaoPrecos !== 'ocultar' && s.sobConsulta && (
-                    <p className="whitespace-nowrap text-[10px] uppercase tracking-[0.2em] text-pp-fundo/50">Sob consulta</p>
-                  )}
-                  {dados?.exibicaoPrecos !== 'ocultar' && !s.sobConsulta && s.valor !== null && (
-                    <p className="whitespace-nowrap text-base" style={INFO}>
-                      {(dados?.exibicaoPrecos === 'a_partir_de' || s.aPartirDe) && (
-                        <span className="mr-1 text-[10px] uppercase tracking-[0.2em] text-pp-fundo/50">a partir de</span>
-                      )}
-                      {formatBRL(s.valor)}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <Link
-              to={linkPagina}
-              className="mt-6 inline-block border-b border-pp-detalhe pb-0.5 text-xs uppercase tracking-[0.25em] hover:border-pp-fundo"
-            >
-              Ver todos os serviços
-            </Link>
-          </div>
-        )}
-      </div>
-    </section>
   );
 }
 
@@ -182,9 +54,6 @@ export default function Inicio() {
           <div className="flex items-center gap-6">
             <a href="#recursos" className="hidden text-sm text-slate-600 hover:text-slate-900 sm:inline">
               Recursos
-            </a>
-            <a href="#nosso-ritual" className="hidden text-sm text-slate-600 hover:text-slate-900 sm:inline">
-              Quem usa
             </a>
             <BotaoEntrar />
           </div>
@@ -204,10 +73,10 @@ export default function Inicio() {
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <BotaoEntrar className="w-full px-8 py-3 text-base sm:w-auto" />
             <a
-              href="#nosso-ritual"
+              href="#recursos"
               className="w-full rounded-md border border-slate-300 px-8 py-3 text-base font-medium text-slate-700 transition-colors hover:bg-white sm:w-auto"
             >
-              Ver um salão no Salão ERP
+              Ver os recursos
             </a>
           </div>
         </div>
@@ -229,8 +98,6 @@ export default function Inicio() {
           </p>
         </div>
       </section>
-
-      <Vitrine />
 
       <footer className="px-4 py-14 text-center md:px-10">
         <p className="text-lg font-semibold">Já tem acesso ao Salão ERP?</p>

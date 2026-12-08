@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { montarCupomNfse, DadosCupomNfse } from '../src/utils/impressaoTermica';
 
 const base: DadosCupomNfse = {
-  nomeFantasia: 'NOSSO RITUAL',
+  nomeFantasia: 'SALAO EXEMPLO',
   cancelada: false,
   qrCode: 'data:image/png;base64,AAAA',
   dados: {
@@ -29,7 +29,7 @@ describe('cupom da NFS-e para impressora de 80 mm', () => {
     expect(html).toContain('@page { margin: 0; }');
     expect(html).not.toContain('size: 80mm');
     expect(html).toContain('width: 70mm');
-    expect(html).toContain('NOSSO RITUAL');
+    expect(html).toContain('SALAO EXEMPLO');
     expect(html).toContain('SEM VALIDADE JURÍDICA');
     expect(html).toContain('2606 0022 2112 2233 3000 1810<br>0000');
     expect(html).toContain('src="data:image/png;base64,AAAA"');

@@ -22,8 +22,8 @@ ALTER TABLE salao_fiscal
   -- Alíquota do ISS: só vai na nota quando o ISS não é apurado pelo Simples.
   ADD COLUMN aliquota_iss numeric(5, 2) CHECK (aliquota_iss >= 0 AND aliquota_iss <= 5),
   -- Percentual aproximado dos tributos (Lei 12.741, do contador): o dos
-  -- serviços vai na NFS-e (pTotTribSN); o dos produtos, na NFC-e. Padrões do
-  -- Nosso Ritual (dono, 2026-11-29): 6% serviços, 8% produtos.
+  -- serviços vai na NFS-e (pTotTribSN); o dos produtos, na NFC-e. Padrões:
+  -- 6% serviços, 8% produtos.
   ADD COLUMN percentual_tributos_sn numeric(5, 2) NOT NULL DEFAULT 6
     CHECK (percentual_tributos_sn >= 0 AND percentual_tributos_sn <= 100),
   ADD COLUMN percentual_tributos_produtos numeric(5, 2) NOT NULL DEFAULT 8

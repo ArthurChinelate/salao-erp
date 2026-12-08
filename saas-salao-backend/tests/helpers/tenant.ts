@@ -4,7 +4,7 @@ import { pool, queryWithTenant, withTenantTransaction } from '../../src/config/d
 import { AuthPayload, Papel, Perfil, PAPEL_DO_PERFIL } from '../../src/types/auth';
 
 // The db role backing these tests (salao_app) has no CREATEDB privilege
-// (dedicated app role, not the postgres superuser — see CLAUDE.md), so
+// (dedicated app role, not the postgres superuser — see README), so
 // tests share the dev database instead of getting their own. Every test
 // creates its own throwaway salão (unique name) and tears it down via
 // destroyTestSalao, so tests never read/write the seeded demo tenant or

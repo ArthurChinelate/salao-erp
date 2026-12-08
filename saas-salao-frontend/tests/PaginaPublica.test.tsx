@@ -191,24 +191,14 @@ describe('PaginaPublica', () => {
   });
 });
 
-describe('PaginaPublica com marca própria', () => {
+describe('PaginaPublica: aparência padrão', () => {
   beforeEach(() => {
     vi.mocked(api.get).mockReset();
   });
 
-  it("uses Nosso Ritual's own logo and palette, leaving other salões on the default look", async () => {
-    mockPagina({ ...dadosBase, nome: 'Nosso Ritual', slug: 'nosso-ritual' });
-    const { container } = renderPagina('nosso-ritual');
-
-    const titulo = await screen.findByRole('heading', { level: 1, name: 'Nosso Ritual' });
-    expect(titulo.querySelector('img')?.getAttribute('src')).toBe('/marcas/nosso-ritual/logo-vertical.png');
-    const raiz = container.firstElementChild as HTMLElement;
-    expect(raiz.style.getPropertyValue('--pp-tinta')).toBe('38 26 22'); // marrom profundo #261A16
-  });
-
-  it('keeps the unbranded look on "not found", even for a branded slug', async () => {
+  it('keeps the default look on "not found"', async () => {
     vi.mocked(api.get).mockRejectedValue(new Error('404'));
-    const { container } = renderPagina('nosso-ritual');
+    const { container } = renderPagina('salao-exemplo');
 
     await screen.findByText('Página não encontrada');
     expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--pp-tinta')).toBe('28 26 23');
