@@ -25,25 +25,25 @@ async function run() {
 
     for (const file of files) {
       if (applied.has(file)) {
-        console.log(`[migrate] skipping ${file} (already applied)`);
+        console.log(`[migrate] pulando ${file} (já aplicada)`);
         continue;
       }
 
       const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
-      console.log(`[migrate] applying ${file}...`);
+      console.log(`[migrate] aplicando ${file}...`);
       await client.query('BEGIN');
       try {
         await client.query(sql);
         await client.query('INSERT INTO schema_migrations (filename) VALUES ($1)', [file]);
         await client.query('COMMIT');
-        console.log(`[migrate] applied ${file}`);
+        console.log(`[migrate] aplicada ${file}`);
       } catch (err) {
         await client.query('ROLLBACK');
         throw err;
       }
     }
 
-    console.log('[migrate] up to date');
+    console.log('[migrate] banco atualizado');
   } finally {
     client.release();
     await pool.end();
@@ -51,6 +51,6 @@ async function run() {
 }
 
 run().catch((err) => {
-  console.error('[migrate] failed:', err);
+  console.error('[migrate] falhou:', err);
   process.exit(1);
 });

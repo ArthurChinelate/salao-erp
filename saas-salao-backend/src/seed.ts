@@ -499,14 +499,14 @@ async function seed() {
     [salaoId, 'atraso_profissional', 'Beatriz avisou que vai atrasar 15 min.', 'medio', beatrizId, 15, beatrizUsuarioId]
   );
 
-  console.log(`[seed] done — salão "Salão Bella Vista" (id ${salaoId})`);
+  console.log(`[seed] pronto — salão "Salão Bella Vista" (id ${salaoId})`);
   console.log(`[seed] conta de cliente na página pública: patricia@exemplo.com — senha: ${senha}`);
   console.log(`[seed] login: gestora@salaobellavista.com / recepcao@salaobellavista.com / ana@salaobellavista.com / beatriz@salaobellavista.com / camila@salaobellavista.com — senha: ${senha}`);
 }
 
 seed()
   .catch((err) => {
-    console.error('[seed] failed:', err);
+    console.error('[seed] falhou:', err);
     process.exitCode = 1;
   })
   .finally(() => pool.end());
