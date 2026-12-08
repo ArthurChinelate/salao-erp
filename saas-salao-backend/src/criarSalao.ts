@@ -10,7 +10,7 @@ dotenv.config();
 // never touches existing salões, so it's safe against production
 // (point DATABASE_URL at it).
 //
-//   npm run criar-salao -- "Nome do Salão" "Nome da Gestora" email@x.com senha123
+//   npm run criar-salao -- "Nome do Salão" "Nome da Gestora" email@x.com <senha>
 async function criarSalao() {
   const [salaoNome, nome, email, senha] = process.argv.slice(2);
 
