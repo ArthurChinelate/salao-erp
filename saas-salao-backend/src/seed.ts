@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import { randomBytes } from 'crypto';
 import dotenv from 'dotenv';
 import { pool, queryWithTenant } from './config/db';
 import { POLITICA_PRIVACIDADE_VERSAO } from './contas/contaCliente';
@@ -18,7 +19,10 @@ const daysFromNow = (d: number, hour: number, minute: number) => {
 async function seed() {
   await pool.query('TRUNCATE saloes RESTART IDENTITY CASCADE;');
 
-  const senhaHash = await bcrypt.hash('senha123', 10);
+  // Senha dos logins de demonstração: SEED_SENHA quando definida, senão uma
+  // aleatória, mostrada só no fim deste comando (nunca fica no repositório).
+  const senha = process.env.SEED_SENHA || randomBytes(9).toString('base64url');
+  const senhaHash = await bcrypt.hash(senha, 10);
 
   const { rows: [salao] } = await pool.query(
     `INSERT INTO saloes (nome) VALUES ($1) RETURNING id`,
@@ -496,8 +500,8 @@ async function seed() {
   );
 
   console.log(`[seed] done — salão "Salão Bella Vista" (id ${salaoId})`);
-  console.log('[seed] conta de cliente na página pública: patricia@exemplo.com — senha: senha123');
-  console.log('[seed] login: gestora@salaobellavista.com / recepcao@salaobellavista.com / ana@salaobellavista.com / beatriz@salaobellavista.com / camila@salaobellavista.com — senha: senha123');
+  console.log(`[seed] conta de cliente na página pública: patricia@exemplo.com — senha: ${senha}`);
+  console.log(`[seed] login: gestora@salaobellavista.com / recepcao@salaobellavista.com / ana@salaobellavista.com / beatriz@salaobellavista.com / camila@salaobellavista.com — senha: ${senha}`);
 }
 
 seed()

@@ -27,8 +27,12 @@ manuais. Custo previsto no Render: web **starter** + Postgres **basic-256mb**
    `0037_crm_prontuario_regua.sql` e o servidor subindo. `GET /api/health`
    responde `{"ok":true}`.
 5. Copie a URL pública do backend (ex.: `https://salao-erp-backend.onrender.com`).
-6. Dados de demonstração (opcional): serviço → **Shell** → `node dist/seed.js`
-   (logins `gestora@`/`recepcao@`/`ana@`… `salaobellavista.com`, senha `senha123`).
+6. Dados de demonstração (opcional): serviço → **Shell** →
+   `SEED_SENHA='uma-senha-forte' node dist/seed.js`
+   (logins `gestora@`/`recepcao@`/`ana@`… `salaobellavista.com`, com essa senha;
+   sem `SEED_SENHA` o seed gera uma aleatória e mostra no fim). Atenção: o seed
+   apaga **todos** os salões do banco antes de criar a demonstração, então rode
+   só num banco vazio, antes de cadastrar salões reais.
 7. Salão real: no mesmo Shell,
    `node dist/criarSalao.js "Nome do Salão" "Nome da Dona" email@exemplo.com <senha>`.
    Esse login entra como **Dono**; filiais são criadas depois em *Gestão → Unidades*.

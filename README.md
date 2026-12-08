@@ -48,7 +48,9 @@ Pré-requisitos: Node 20+ e PostgreSQL 15+ (ver `requirements.txt`).
    npm run dev               # http://localhost:3333/api
    ```
    Logins da demonstração: `gestora@salaobellavista.com` (dono),
-   `recepcao@…`, `ana@…` (profissional), senha `senha123`.
+   `recepcao@…`, `ana@…` (profissional). A senha vem de `SEED_SENHA`
+   (ex.: `SEED_SENHA='sua-senha' npm run seed`); sem ela, o seed gera uma
+   aleatória e mostra no fim. O seed apaga todos os salões do banco antes.
    Para um salão real: `npm run criar-salao -- "Salão" "Dona" email@x.com <senha>`.
 
 3. **Frontend**
