@@ -1,0 +1,39 @@
+# Requisitos do Salão ERP
+# ------------------------------------------------------------------
+# O projeto é Node.js/TypeScript (não Python): as dependências de código
+# são instaladas pelo npm a partir de package.json / package-lock.json de
+# cada pasta (`npm ci`). Este arquivo lista o que precisa existir na
+# máquina e as bibliotecas usadas, com as versões testadas.
+
+# ---- Ambiente ----
+node>=20.18            # testado com 20.18 (Render) e 22.x (local)
+npm>=10
+postgresql>=15         # testado com 16; Render: basic-256mb, Postgres 16
+
+# ---- Backend (saas-salao-backend/package.json) ----
+express==5.2.x
+pg==8.23.x             # SQL puro, sem ORM; isolamento por Row Level Security
+jsonwebtoken==9.0.x
+bcrypt==6.0.x
+cors==2.8.x
+dotenv==17.4.x
+@xmldom/xmldom==0.9.x  # leitura do XML de NF-e de fornecedor
+xml-crypto==6.4.x      # assinatura XML da NFS-e (API fiscal própria)
+node-forge==1.4.x      # certificado A1 (.pfx)
+pdfkit==0.15.x         # DANFSe
+qrcode==1.5.x
+web-push==3.6.x        # push do portal do profissional (VAPID)
+# dev: typescript 7.0, tsx 4.23, vitest 4.1, supertest 7.2
+
+# ---- Frontend (saas-salao-frontend/package.json) ----
+react==19.2.x
+react-dom==19.2.x
+react-router-dom==7.18.x
+axios==1.19.x
+tailwindcss==3.4.x
+vite==8.2.x
+# dev: typescript 7.0, vitest 4.1, @testing-library/react 16.3, jsdom 29.1
+
+# ---- Opcional ----
+# Conta WhatsApp Business (Meta Cloud API) para o bot e a régua de mensagens.
+# Certificado e-CNPJ A1 de cada salão para emitir NFS-e.

@@ -1,0 +1,21 @@
+import { Router } from 'express';
+import * as p from '../controllers/prontuarioController';
+import { authenticateToken, requirePermissao, requireRole } from '../middlewares/authMiddleware';
+
+const router = Router();
+router.use(authenticateToken, requirePermissao('crm.prontuario'));
+router.get('/modelos-anamnese', p.listModelos);
+router.post('/modelos-anamnese', requireRole('gestor'), p.salvarModelo);
+router.put('/modelos-anamnese/:id', requireRole('gestor'), p.salvarModelo);
+router.get('/termos', p.listTermos);
+router.post('/termos', requireRole('gestor'), p.salvarTermo);
+router.put('/termos/:id', requireRole('gestor'), p.salvarTermo);
+router.get('/clientes/:clienteId', p.getProntuario);
+router.post('/clientes/:clienteId/registros', p.criarRegistro);
+router.post('/clientes/:clienteId/consentimentos', p.assinarTermo);
+router.post('/clientes/:clienteId/fotos', p.enviarFoto);
+router.post('/registros/:id/invalidar', p.invalidarRegistro);
+router.get('/consentimentos/:id', p.getConsentimento);
+router.get('/fotos/:id', p.getFoto);
+router.delete('/fotos/:id', requireRole('gestor', 'recepcao'), p.excluirFoto);
+export default router;

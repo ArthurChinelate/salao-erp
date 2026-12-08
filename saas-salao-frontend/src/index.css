@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Caixa de modal centralizada (dentro de um fundo com p-4): nunca passa da altura da tela.
+   vh primeiro como reserva; dvh desconta a barra de endereço do celular.
+   O fundo (`fixed inset-0`) leva `!mt-0`: as páginas renderizam o modal dentro de um `space-y-*`,
+   que dava margem ao fundo e deixava uma faixa descoberta no topo com o modal deslocado pra baixo. */
+.modal-caixa {
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overscroll-behavior: contain;
+}
+
+/* Barra de rolagem sempre visível — o macOS e alguns Androids escondem a barra padrão até
+   a pessoa rolar, e aí não dá pra perceber que tem mais conteúdo embaixo (ex.: comanda longa).
+   Chrome/Safari usam ::-webkit-scrollbar; o Chrome ignora esses seletores se scrollbar-width/color
+   estiver definido, por isso as propriedades padrão ficam só para quem não tem ::-webkit-scrollbar (Firefox). */
+.rolagem::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.rolagem::-webkit-scrollbar-track {
+  background: transparent;
+}
+.rolagem::-webkit-scrollbar-thumb {
+  background-color: rgb(203 213 225); /* slate-300 */
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.rolagem::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(148 163 184); /* slate-400 */
+}
+@supports not selector(::-webkit-scrollbar) {
+  .rolagem {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(203 213 225) transparent;
+  }
+}
+
+/* Aviso da promoção na página pública: entra deslizando do canto. */
+@keyframes aviso-promocao-entra {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.aviso-promocao {
+  animation: aviso-promocao-entra 0.4s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-promocao {
+    animation: none;
+  }
+}

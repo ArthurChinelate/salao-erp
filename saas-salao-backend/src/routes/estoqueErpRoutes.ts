@@ -1,0 +1,20 @@
+import { Router } from 'express';
+import * as e from '../controllers/estoqueErpController';
+import { authenticateToken, requirePermissao, requireRole } from '../middlewares/authMiddleware';
+
+const router = Router();
+router.use(authenticateToken, requireRole('gestor', 'recepcao'));
+const editar = requirePermissao('estoque.editar');
+router.put('/produtos/:id', editar, e.setDadosProduto);
+router.post('/produtos/:id/entrada', editar, e.entradaProduto);
+router.get('/alertas', e.alertasEstoque);
+router.get('/fichas', e.listFichas);
+router.put('/fichas/:servicoId', requireRole('gestor'), e.setFicha);
+router.post('/inventarios', editar, e.abrirInventario);
+router.get('/inventarios/:id', e.getInventario);
+router.put('/inventarios/:id/contagens', editar, e.contarInventario);
+router.post('/inventarios/:id/fechar', requireRole('gestor'), e.fecharInventario);
+router.get('/compras/notas', e.listNotasEntrada);
+router.post('/compras/nfe/previsualizar', requirePermissao('compras.editar'), e.previsualizarNfe);
+router.post('/compras/nfe/importar', requirePermissao('compras.editar'), e.importarNfe);
+export default router;

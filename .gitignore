@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keep .env.example tracked)
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+saas-salao-frontend/vite.config.js
+saas-salao-frontend/vite.config.d.ts
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Configuração local de ferramentas de IA (não versionar)
+.claude/

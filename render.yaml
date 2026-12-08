@@ -1,0 +1,56 @@
+# Blueprint do Salão ERP (Render): backend Node + Postgres.
+# O banco é pago (basic-256mb) de propósito: o Postgres gratuito do Render
+# expira em 30 dias e apaga os dados. Este é persistente, com backup diário.
+# As migrações rodam sozinhas a cada deploy (npm run start = migrate + serve).
+databases:
+  - name: salao-erp-db
+    plan: basic-256mb
+    region: oregon
+    databaseName: salao_erp
+    user: salao_erp_app
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: salao-erp-backend
+    runtime: node
+    plan: starter # o free dorme após 15 min sem uso; o starter fica sempre ligado (rotinas da régua e assinaturas)
+    region: oregon # mesma região do banco: a URL interna só resolve dentro dela
+    branch: main
+    rootDir: saas-salao-backend
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: salao-erp-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_VERSION
+        value: 20.18.0
+      # Fuso do salão: cálculo de horários, régua e relatórios.
+      - key: TZ
+        value: America/Sao_Paulo
+      # URL do frontend na Vercel (links de confirmação/NPS da régua e aviso de privacidade do bot).
+      - key: PUBLIC_SITE_URL
+        sync: false # ex.: https://salao-erp.vercel.app
+      # Emissão fiscal própria: cifra os certificados A1.
+      - key: FISCAL_MASTER_KEY
+        sync: false # openssl rand -base64 32 — nunca troque sem recifrar os certificados
+      # Push do portal do profissional (npx web-push generate-vapid-keys).
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false # ex.: mailto:contato@seusalao.com.br
+      # WhatsApp Business Cloud API (bot e régua). Opcional: sem ele a régua
+      # deixa as mensagens prontas para a recepção enviar pelo wa.me.
+      - key: WHATSAPP_VERIFY_TOKEN
+        generateValue: true
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
