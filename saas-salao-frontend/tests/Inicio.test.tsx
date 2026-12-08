@@ -15,6 +15,6 @@ describe('Inicio (landing do Salão ERP)', () => {
     for (const link of screen.getAllByRole('link', { name: 'Acesso da equipe' })) {
       expect(link.getAttribute('href')).toBe('/login');
     }
-    expect(screen.getByRole('link', { name: 'Ver os recursos' }).getAttribute('href')).toBe('#recursos');
+    expect(screen.getByRole('link', { name: 'Veja um salão no Salão ERP' }).getAttribute('href')).toBe('/s/salao-bella-vista');
   });
 });

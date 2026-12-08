@@ -72,12 +72,12 @@ export default function Inicio() {
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <BotaoEntrar className="w-full px-8 py-3 text-base sm:w-auto" />
-            <a
-              href="#recursos"
+            <Link
+              to="/s/salao-bella-vista"
               className="w-full rounded-md border border-slate-300 px-8 py-3 text-base font-medium text-slate-700 transition-colors hover:bg-white sm:w-auto"
             >
-              Ver os recursos
-            </a>
+              Veja um salão no Salão ERP
+            </Link>
           </div>
         </div>
       </header>
