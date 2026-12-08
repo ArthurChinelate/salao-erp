@@ -1187,6 +1187,26 @@ const garantirComissoesNaoPagas = async (client: PoolClient, comandaId: number, 
   }
 };
 
+// Uma NFS-e viva (na fila ou autorizada) amarra o fechamento: reabrir ou
+// excluir mudaria valores que já foram (ou vão ser) declarados ao fisco.
+// O gestor cancela a nota em Fiscal antes. Excluir exige que a comanda não
+// tenha nota nenhuma, porque as canceladas/rejeitadas ficam guardadas como
+// histórico fiscal ligadas a ela.
+const garantirSemNotaFiscal = async (client: PoolClient, comandaId: number, acao: 'reabrir' | 'excluir') => {
+  const { rows } = await client.query(
+    `SELECT status FROM notas_fiscais WHERE comanda_id = $1 ${acao === 'reabrir' ? "AND status NOT IN ('rejeitada', 'erro', 'cancelada')" : ''}
+     ORDER BY id LIMIT 1`,
+    [comandaId]
+  );
+  if (!rows[0]) return;
+  throw new ErroComanda(
+    400,
+    acao === 'reabrir'
+      ? 'Esta comanda tem NFS-e emitida ou na fila. Cancele a nota em Fiscal antes de reabrir.'
+      : 'Esta comanda tem nota fiscal registrada e fica guardada no histórico fiscal. Cancele a nota e reabra a comanda em vez de excluir.'
+  );
+};
+
 // Devolve ao estoque o consumo líquido de uma comanda (lançado como ajuste,
 // para o histórico continuar explicando o saldo). Líquido de tudo o que já
 // foi lançado para ela, então uma comanda reaberta mais de uma vez nunca tem
@@ -1229,6 +1249,7 @@ export const apagarComanda = async (
   observacaoEstorno: string
 ) => {
   await garantirComissoesNaoPagas(client, comandaId, 'excluir');
+  await garantirSemNotaFiscal(client, comandaId, 'excluir');
   const bloqueioPacote = await desfazerPacotesDaComanda(client, comandaId);
   if (bloqueioPacote) throw new ErroComanda(400, bloqueioPacote);
   await desfazerFinanceiro(client, tenantId, comandaId, 'excluir');
@@ -1327,6 +1348,7 @@ export const reabrirComanda = async (req: Request, res: Response) => {
       }
 
       await garantirComissoesNaoPagas(client, Number(req.params.id), 'reabrir');
+      await garantirSemNotaFiscal(client, Number(req.params.id), 'reabrir');
       const bloqueioPacote = await desfazerPacotesDaComanda(client, req.params.id);
       if (bloqueioPacote) throw new ErroComanda(400, bloqueioPacote);
 

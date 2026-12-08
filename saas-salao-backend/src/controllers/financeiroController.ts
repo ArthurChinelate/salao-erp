@@ -224,16 +224,27 @@ export const receberConta = async (req: Request, res: Response) => {
   const data = req.body?.data ?? new Date().toISOString().slice(0, 10);
   if (!DATA.test(String(data))) return res.status(400).json({ error: 'data deve ser YYYY-MM-DD.' });
   try {
-    const r = await queryWithTenant(
-      req.user!.tenantId,
-      `UPDATE contas_receber SET status = 'recebido', recebido_em = $2,
-         valor_recebido = COALESCE($3::numeric, valor_liquido)
-       WHERE id = $1 AND status = 'aberto' RETURNING *`,
-      [req.params.id, data, req.body?.valorRecebido ?? null]
-    );
-    if (!r.rows[0]) return res.status(404).json({ error: 'Conta não encontrada ou já baixada.' });
-    await auditar(null, req, { acao: 'conciliou_recebivel', entidade: 'conta_receber', entidadeId: req.params.id, detalhes: { data, valorRecebido: r.rows[0].valor_recebido } });
-    res.json(shapeReceber(r.rows[0]));
+    const conta = await withTenantTransaction(req.user!.tenantId, async (client) => {
+      const r = await client.query(
+        `UPDATE contas_receber SET status = 'recebido', recebido_em = $2,
+           valor_recebido = COALESCE($3::numeric, valor_liquido)
+         WHERE id = $1 AND status = 'aberto' RETURNING *`,
+        [req.params.id, data, req.body?.valorRecebido ?? null]
+      );
+      if (!r.rows[0]) return null;
+      // Conciliar o Pix no Financeiro também confere o pagamento dele na
+      // central de conferência (e vice-versa em validarPagamento).
+      if (r.rows[0].origem === 'pix' && r.rows[0].pagamento_id) {
+        await client.query(
+          `UPDATE pagamentos SET status = 'confirmado', validado_em = now() WHERE id = $1 AND status = 'aguardando_validacao'`,
+          [r.rows[0].pagamento_id]
+        );
+      }
+      await auditar(client, req, { acao: 'conciliou_recebivel', entidade: 'conta_receber', entidadeId: req.params.id, detalhes: { data, valorRecebido: r.rows[0].valor_recebido } });
+      return r.rows[0];
+    });
+    if (!conta) return res.status(404).json({ error: 'Conta não encontrada ou já baixada.' });
+    res.json(shapeReceber(conta));
   } catch (e) {
     erro(res, e, 'Falha ao baixar conta a receber');
   }

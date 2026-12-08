@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { auditar } from '../auditoria/auditoria';
-import { queryWithTenant } from '../config/db';
+import { queryWithTenant, withTenantTransaction } from '../config/db';
 
 // Central da conferência manual (req. §3/§4): lista sinais e
 // fechamentos que o cliente informou ter pago via PIX e que a
@@ -51,18 +51,27 @@ export const listPagamentos = async (req: Request, res: Response) => {
 
 export const validarPagamento = async (req: Request, res: Response) => {
   try {
-    const result = await queryWithTenant(
-      req.user!.tenantId,
-      `UPDATE pagamentos SET status = 'confirmado', validado_em = now()
-       WHERE id = $1 AND status = 'aguardando_validacao'
-       RETURNING id`,
-      [req.params.id]
-    );
-
-    if (result.rows.length === 0) {
+    const validado = await withTenantTransaction(req.user!.tenantId, async (client) => {
+      const result = await client.query(
+        `UPDATE pagamentos SET status = 'confirmado', validado_em = now()
+         WHERE id = $1 AND status = 'aguardando_validacao'
+         RETURNING id`,
+        [req.params.id]
+      );
+      if (result.rows.length === 0) return false;
+      // Conferir o Pix no extrato é o mesmo que conciliar o recebível dele
+      // no Financeiro: as duas telas não podem discordar.
+      await client.query(
+        `UPDATE contas_receber SET status = 'recebido', recebido_em = current_date, valor_recebido = valor_liquido
+         WHERE pagamento_id = $1 AND origem = 'pix' AND status = 'aberto'`,
+        [req.params.id]
+      );
+      await auditar(client, req, { acao: 'validou_pagamento', entidade: 'pagamento', entidadeId: req.params.id });
+      return true;
+    });
+    if (!validado) {
       return res.status(404).json({ error: 'Pagamento não encontrado ou já validado.' });
     }
-    await auditar(null, req, { acao: 'validou_pagamento', entidade: 'pagamento', entidadeId: req.params.id });
     res.status(204).send();
   } catch (error) {
     console.error('[ERROR] Falha ao validar pagamento:', error);

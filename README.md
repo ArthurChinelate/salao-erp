@@ -64,8 +64,8 @@ Pré-requisitos: Node 20+ e PostgreSQL 15+ (ver `requirements.txt`).
 
 4. **Testes**
    ```bash
-   cd saas-salao-backend && npm test     # 45 arquivos, 373 testes (Postgres local)
-   cd saas-salao-frontend && npm test    # 38 arquivos, 229 testes
+   cd saas-salao-backend && npm test     # 46 arquivos, 384 testes (Postgres local)
+   cd saas-salao-frontend && npm test    # 38 arquivos, 227 testes
    ```
 
 Variáveis opcionais (no `.env` do backend, descritas em `.env.example`):
